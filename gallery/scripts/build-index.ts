@@ -253,6 +253,14 @@ function variantOrigin(stampPiece: Piece, provenance: Provenance | undefined, pa
     return samePiece(own, stampPiece) ? {} : { origin: own };
 }
 
+/**
+ * Map icons and location pins (the pack's Map Icons category) are browsed on their own Icons & Pins tab, apart from
+ * the stamps placed on a battlemap (the operator, 2026-12-02: "move icons/pins into their own tab"). They stay stamps
+ * in the pack; only the gallery item's kind differs.
+ */
+export const ICON_CATEGORIES: ReadonlySet<string> = new Set(['Map Icons']);
+export const kindOfStamp = (category: string): 'stamp' | 'icon' => (ICON_CATEGORIES.has(category) ? 'icon' : 'stamp');
+
 /** The stamps, each image's size read from the image (the manifest's is its footprint on the map), each credited by its provenance. */
 async function stampItems(assetModule: Module, credits: ReadonlyMap<string, Credit>): Promise<GalleryItem[]> {
     return Promise.all(
@@ -260,7 +268,7 @@ async function stampItems(assetModule: Module, credits: ReadonlyMap<string, Cred
             const piece = pieceOf(stamp.provenance, stamp.variants[0]?.image ?? stamp.id, credits);
             return {
                 id: `stamp-${stamp.id}`,
-                kind: 'stamp',
+                kind: kindOfStamp(stamp.category),
                 ...piece,
                 style: styleOf(stamp.style, stamp.variants[0]?.image ?? stamp.id),
                 name: stamp.name,

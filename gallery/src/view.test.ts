@@ -81,9 +81,10 @@ describe('filter help', () => {
 describe('tabs', () => {
     it('opens on the Stamps tab, and shows the Sound Effects or Music tab’s panel alone once it is chosen', () => {
         const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
-        const [stamps, , , , , , effects] = tabs;
+        const [stamps, , , , , , , effects] = tabs;
         expect(tabs.map((tab) => tab.textContent)).toEqual([
             'Stamps',
+            'Icons & Pins',
             'Tiles',
             'Tokens',
             'Character Art',
@@ -95,6 +96,8 @@ describe('tabs', () => {
             'More Assets',
         ]);
         expect(shell.tabs.scenes.panel).toBe(shell.tabs.stamps.panel);
+        // Map icons and pins browse in the one browser panel, on their own tab.
+        expect(shell.tabs.icons.panel).toBe(shell.tabs.stamps.panel);
         expect(shell.tabs.more.panel.querySelector('ul.directory')).toBe(shell.directory);
         // The listing request sits at the top, before the cards.
         const listing = shell.tabs.more.panel.querySelector<HTMLAnchorElement>('a.listing');
@@ -138,7 +141,7 @@ describe('tabs', () => {
     });
 
     it('maps each browsing tab to its kind, and the audio and directory tabs to none', () => {
-        expect(TABS.map(kindOfTab)).toEqual(['stamp', 'tile', 'token', 'character', 'texture', 'particle', null, null, 'scene', null]);
+        expect(TABS.map(kindOfTab)).toEqual(['stamp', 'icon', 'tile', 'token', 'character', 'texture', 'particle', null, null, 'scene', null]);
     });
 
     it('offers the Look choice on the Tokens and Character Art tabs alone, by its labels', () => {

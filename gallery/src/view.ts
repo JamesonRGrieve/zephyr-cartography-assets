@@ -38,7 +38,7 @@ export interface Handlers {
 }
 
 /** The page's tabs. */
-export const TABS = ['stamps', 'tiles', 'tokens', 'characters', 'textures', 'particles', 'effects', 'music', 'scenes', 'more'] as const;
+export const TABS = ['stamps', 'icons', 'tiles', 'tokens', 'characters', 'textures', 'particles', 'effects', 'music', 'scenes', 'more'] as const;
 export type Tab = (typeof TABS)[number];
 
 type Kind = GalleryItem['kind'];
@@ -46,6 +46,7 @@ type Kind = GalleryItem['kind'];
 /** The tabs that browse items, each of one kind, sharing the one browser panel. */
 const KIND_OF_TAB: Readonly<Partial<Record<Tab, Kind>>> = {
     stamps: 'stamp',
+    icons: 'icon',
     tiles: 'tile',
     tokens: 'token',
     characters: 'character',
@@ -63,6 +64,7 @@ const LOOK_TABS: ReadonlySet<Tab> = new Set(['tokens', 'characters']);
 /** Each tab's label. */
 const TAB_LABELS: Readonly<Record<Tab, string>> = {
     stamps: 'Stamps',
+    icons: 'Icons & Pins',
     tiles: 'Tiles',
     tokens: 'Tokens',
     characters: 'Character Art',
@@ -77,6 +79,7 @@ const TAB_LABELS: Readonly<Record<Tab, string>> = {
 /** The search box's hint on each browsing tab. */
 const SEARCH_HINTS: Readonly<Record<Kind, string>> = {
     stamp: 'crate, altar, lantern…',
+    icon: 'castle, tavern, quest…',
     tile: 'corridor, junction, room…',
     token: 'guard, wolf, mage…',
     character: 'knight, merchant, priest…',
@@ -88,6 +91,7 @@ const SEARCH_HINTS: Readonly<Record<Kind, string>> = {
 /** How a count of each kind is worded: one, many. */
 const KIND_NOUNS: Readonly<Record<Kind, readonly [string, string]>> = {
     stamp: ['stamp', 'stamps'],
+    icon: ['icon', 'icons'],
     tile: ['tile', 'tiles'],
     token: ['token', 'tokens'],
     character: ['character portrait', 'character portraits'],
@@ -285,6 +289,7 @@ export function buildShell(
     browser.id = 'panel-browse';
     const panels: Readonly<Record<Tab, HTMLElement>> = {
         stamps: browser,
+        icons: browser,
         tiles: browser,
         tokens: browser,
         characters: browser,
@@ -338,6 +343,7 @@ export function buildShell(
     };
     const tabs = {
         stamps: tabOf('stamps', TAB_LABELS.stamps),
+        icons: tabOf('icons', TAB_LABELS.icons),
         tiles: tabOf('tiles', TAB_LABELS.tiles),
         tokens: tabOf('tokens', TAB_LABELS.tokens),
         characters: tabOf('characters', TAB_LABELS.characters),
