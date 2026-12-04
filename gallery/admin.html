@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1" />
+        <meta
+            name="robots"
+            content="noindex" />
+        <title>Stamp Audit</title>
+        <link
+            rel="icon"
+            type="image/svg+xml"
+            href="./favicon.svg" />
+        <script
+            type="module"
+            src="./src/admin.ts"></script>
+    </head>
+    <body data-backdrop="green">
+        <header>
+            <h1>Stamp Audit</h1>
+            <input
+                id="search"
+                type="search"
+                placeholder="Search names, states, files…"
+                aria-label="Search" />
+            <label
+                ><input
+                    id="flawed"
+                    type="checkbox" />
+                Flagged only</label
+            >
+            <label
+                ><input
+                    id="marked"
+                    type="checkbox" />
+                Marked only</label
+            >
+            <label
+                >Backdrop
+                <select id="backdrop">
+                    <option value="green">green</option>
+                    <option value="magenta">magenta</option>
+                    <option value="dark">dark</option>
+                    <option value="light">light</option>
+                </select></label
+            >
+            <button
+                id="copy"
+                type="button">
+                Copy CSV
+            </button>
+            <button
+                id="clear"
+                type="button">
+                Clear marks
+            </button>
+            <p id="status"></p>
+        </header>
+        <textarea
+            id="fallback"
+            readonly
+            hidden
+            aria-label="Marked variants as CSV"></textarea>
+        <main id="groups"></main>
+    </body>
+</html>

@@ -27,6 +27,11 @@ function dataVersion(): string {
 // Relative asset URLs, so the built site works from a GitHub Pages project path (/<repo>/) as well as a domain's root.
 export default defineConfig({
     base: './',
-    build: { outDir: 'dist', emptyOutDir: true },
+    // Two pages: the gallery, and the operator's stamp audit (admin.html: mark variants, copy the list as CSV).
+    build: {
+        outDir: 'dist',
+        emptyOutDir: true,
+        rollupOptions: { input: { main: resolve(import.meta.dirname, 'index.html'), admin: resolve(import.meta.dirname, 'admin.html') } },
+    },
     define: { __DATA_VERSION__: JSON.stringify(dataVersion()) },
 });

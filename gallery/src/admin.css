@@ -1,0 +1,136 @@
+:root {
+    color-scheme: light dark;
+    --bg: #f4f3ef;
+    --fg: #1d1d1b;
+    --muted: #6b6a65;
+    --line: #d8d6cf;
+    --bar: #ffffffee;
+    --tile: #3f8a46;
+    --problem: #d0342c;
+    --wrong: #e09a12;
+}
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg: #17181a;
+        --fg: #ececea;
+        --muted: #9a9a95;
+        --line: #33353a;
+        --bar: #1d1f22ee;
+    }
+}
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font: 14px/1.4 system-ui, sans-serif;
+}
+body[data-backdrop='magenta'] {
+    --tile: #c428b4;
+}
+body[data-backdrop='dark'] {
+    --tile: #26282c;
+}
+body[data-backdrop='light'] {
+    --tile: #e9e6dc;
+}
+header {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    align-items: center;
+    padding: 10px 16px;
+    background: var(--bar);
+    border-bottom: 1px solid var(--line);
+    backdrop-filter: blur(6px);
+}
+header h1 {
+    margin: 0;
+    font-size: 16px;
+}
+header input[type='search'] {
+    min-width: 220px;
+    flex: 1 1 220px;
+    padding: 6px 8px;
+}
+#status {
+    flex-basis: 100%;
+    color: var(--muted);
+}
+#fallback {
+    width: calc(100% - 32px);
+    height: 120px;
+    margin: 8px 16px;
+}
+main {
+    padding: 0 16px 48px;
+}
+.group h2 {
+    margin: 20px 0 6px;
+    font-size: 15px;
+}
+.group h2 small {
+    color: var(--muted);
+    font-weight: normal;
+    margin-left: 6px;
+}
+.variants {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+    gap: 8px;
+}
+.tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    border: 3px solid transparent;
+    border-radius: 6px;
+    background: var(--bg);
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+.tile img {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: contain;
+    background: var(--tile);
+    border-radius: 3px;
+}
+.tile .state {
+    padding: 2px 4px;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+.tile.flawed .state {
+    color: var(--wrong);
+}
+.tile .mark {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    padding: 0 5px;
+    border-radius: 3px;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 600;
+}
+.tile .mark:empty {
+    display: none;
+}
+.tile[data-mark='problem'] {
+    border-color: var(--problem);
+}
+.tile[data-mark='problem'] .mark {
+    background: var(--problem);
+}
+.tile[data-mark='wrong-group'] {
+    border-color: var(--wrong);
+}
+.tile[data-mark='wrong-group'] .mark {
+    background: var(--wrong);
+}
