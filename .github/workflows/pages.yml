@@ -59,3 +59,7 @@ jobs:
         steps:
             - id: deployment
               uses: actions/deploy-pages@v4
+              # The site is ~2.4 GB of thumbnails and previews: GitHub's file sync ran past the default 10 minutes
+              # twice on 2026-12-04 (the audit page's deploy). Thirty minutes.
+              with:
+                  timeout: 1800000
