@@ -42,7 +42,18 @@ jobs:
                   cache: pnpm
                   cache-dependency-path: gallery/pnpm-lock.yaml
             - run: pnpm install --frozen-lockfile
+            # The thumbnails and previews (~4 GB) are loaded from this commit on GitHub, not from Pages (src/media.ts;
+            # operator, qq #270: "Shrink below 1gb and serve the files from the release / GitHub not pages").
             - run: pnpm check
+              env:
+                  GALLERY_MEDIA_BASE: https://raw.githubusercontent.com/${{ github.repository }}/${{ github.sha }}/gallery/public/
+            - if: steps.index.outputs.ready == 'true'
+              name: Leave the thumbnails and previews off the site, and hold it under Pages' 1 GB
+              run: |
+                  rm -rf dist/thumbs dist/previews
+                  size=$(du -sb dist | cut -f1)
+                  echo "site: $size bytes"
+                  if [ "$size" -ge 1000000000 ]; then echo "::error::the site is $size bytes, over GitHub Pages' 1 GB limit"; exit 1; fi
             - if: steps.index.outputs.ready == 'true'
               uses: actions/configure-pages@v5
             - if: steps.index.outputs.ready == 'true'
@@ -59,7 +70,5 @@ jobs:
         steps:
             - id: deployment
               uses: actions/deploy-pages@v4
-              # The site is ~2.4 GB of thumbnails and previews: GitHub's file sync ran past the default 10 minutes
-              # twice on 2026-12-04 (the audit page's deploy). Thirty minutes.
-              with:
-                  timeout: 1800000
+              # deploy-pages caps its timeout at 10 minutes whatever is asked, so a larger value only logged a warning.
+              # The site now leaves its images off (above), which keeps the file sync well inside that.

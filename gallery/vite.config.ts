@@ -33,5 +33,7 @@ export default defineConfig({
         emptyOutDir: true,
         rollupOptions: { input: { main: resolve(import.meta.dirname, 'index.html'), admin: resolve(import.meta.dirname, 'admin.html') } },
     },
-    define: { __DATA_VERSION__: JSON.stringify(dataVersion()) },
+    // GALLERY_MEDIA_BASE (set by the Pages workflow) is where the thumbnails and previews are loaded from (src/media.ts);
+    // unset, as in a local build, the site serves them itself.
+    define: { __DATA_VERSION__: JSON.stringify(dataVersion()), __MEDIA_BASE__: JSON.stringify(process.env['GALLERY_MEDIA_BASE'] ?? '') },
 });

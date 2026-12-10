@@ -128,21 +128,49 @@ function withoutExcluded(rule: ChannelRule, node: Json): Json {
 
 /** A texture set as its channel ships it: without its roles whose source is left out; null when it keeps no role, or is left out as a whole. */
 /**
- * The long side, in px, a release ships each stamp image at (operator, 2026-11-24): the full pack's Everything archive
- * was 6.29 GiB, past GitHub Releases' 2 GiB a file. A stamp is placed at a few grid squares, so 1K holds its detail;
- * the gallery still downloads every piece at full size.
+ * The long side, in px, a release ships each stamp image at. 1024 (operator, 2026-11-24) once the full pack's
+ * Everything archive reached 6.29 GiB, past GitHub Releases' 2 GiB a file; 768 (operator, qq #273, 2026-12-09) once
+ * the pack doubled and the AI archives reached 2.83 GB at 1024. A stamp is placed at a few grid squares, so 768 holds
+ * its detail; the gallery still downloads every piece at full size.
  */
-export const RELEASE_SIDE = 1024;
+export const RELEASE_SIDE = 768;
+
+/** Each resolution step's long side in px, as the pack names them (new-stamp-prompts/tools/resolutions.py). */
+const STEP_PX: ReadonlyArray<readonly [string, number]> = [
+    ['32', 32],
+    ['64', 64],
+    ['128', 128],
+    ['256', 256],
+    ['512', 512],
+    ['1K', 1024],
+    ['2K', 2048],
+    ['4K', 4096],
+    ['8K', 8192],
+];
+
+/** The step an image `side` px long is recorded as: the nearest, a tie to the smaller (as resolutions.py rounds). */
+export function nearestStep(side: number): string {
+    let best = STEP_PX[0] as readonly [string, number];
+    for (const step of STEP_PX) {
+        if (Math.abs(step[1] - side) < Math.abs(best[1] - side)) {
+            best = step;
+        }
+    }
+    return best[0];
+}
+
+/** The step a stamp image resized to `RELEASE_SIDE` is recorded as. */
+export const RELEASE_STEP = nearestStep(RELEASE_SIDE);
 
 /** Whether a pack file is a stamp image a release ships at `RELEASE_SIDE` (textures tile, so they keep full size). */
 export function releaseSized(path: string): boolean {
     return /(^|\/)stamps\//u.test(path) && /\.(webp|png|jpe?g)$/iu.test(path);
 }
 
-/** Resolution steps larger than a release ships, each recorded as `1K` once resized. */
-const OVER_RELEASE = new Set(['2K', '4K', '8K']);
+/** Resolution steps larger than a release ships, each recorded as `RELEASE_STEP` once resized. */
+const OVER_RELEASE = new Set(STEP_PX.filter(([, px]) => px > RELEASE_SIDE).map(([step]) => step));
 
-/** `pack` as a release ships it: each stamp variant's `resolution` no larger than `1K` (its image is resized to `RELEASE_SIDE`). */
+/** `pack` as a release ships it: each stamp variant's `resolution` no larger than `RELEASE_STEP` (its image is resized to `RELEASE_SIDE`). */
 export function atReleaseSize(pack: Json): Json {
     if (!isObject(pack)) {
         return pack;
@@ -156,7 +184,7 @@ export function atReleaseSize(pack: Json): Json {
             }
             const variants = stamp['variants'].map((variant) =>
                 isObject(variant) && typeof variant['resolution'] === 'string' && OVER_RELEASE.has(variant['resolution'])
-                    ? { ...variant, resolution: '1K' }
+                    ? { ...variant, resolution: RELEASE_STEP }
                     : variant,
             );
             return { ...stamp, variants };

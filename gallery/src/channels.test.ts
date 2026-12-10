@@ -18,7 +18,9 @@ import {
     isAiFree,
     isCc0Only,
     type JsonObject,
+    nearestStep,
     nightlyVersion,
+    RELEASE_STEP,
     releaseLinks,
     releaseSized,
     withoutAliases,
@@ -227,11 +229,23 @@ describe('release size', () => {
         expect(releaseSized('ai/textures/painted/cobbles.jpg')).toBe(false);
         expect(releaseSized('ai/stamps/interior/notes.json')).toBe(false);
     });
-    it('records a variant above 1K as 1K and leaves smaller ones alone', () => {
-        const pack = { stamps: [{ id: 'a', variants: [{ resolution: '2K' }, { resolution: '512' }, { resolution: '8K' }] }], textureSets: [] };
+    it('records a variant above the release side at its step (768 px rounds to 512) and leaves smaller ones alone', () => {
+        const pack = {
+            stamps: [{ id: 'a', variants: [{ resolution: '2K' }, { resolution: '512' }, { resolution: '8K' }, { resolution: '1K' }, { resolution: '256' }] }],
+            textureSets: [],
+        };
+        expect(RELEASE_STEP).toBe('512');
         expect(atReleaseSize(pack)).toEqual({
-            stamps: [{ id: 'a', variants: [{ resolution: '1K' }, { resolution: '512' }, { resolution: '1K' }] }],
+            stamps: [
+                {
+                    id: 'a',
+                    variants: [{ resolution: '512' }, { resolution: '512' }, { resolution: '512' }, { resolution: '512' }, { resolution: '256' }],
+                },
+            ],
             textureSets: [],
         });
+    });
+    it('rounds a side to the nearest step as the pack does, a tie to the smaller', () => {
+        expect([nearestStep(768), nearestStep(1024), nearestStep(800), nearestStep(1), nearestStep(9000)]).toEqual(['512', '1K', '1K', '32', '8K']);
     });
 });

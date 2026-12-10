@@ -8,6 +8,7 @@
 import './admin.css';
 import { type AuditGroup, auditGroups, flawsOf, type Mark, marksCsv, nextMark, parseMarks, searchGroups, serializeMarks } from './audit';
 import { parseGalleryIndex } from './catalog';
+import { mediaUrl } from './media';
 
 const STORE = 'cartography-audit-marks';
 const LABEL: Record<Mark, string> = { 'problem': 'problem', 'wrong-group': 'wrong group' };
@@ -107,7 +108,7 @@ async function start(): Promise<void> {
             const img = document.createElement('img');
             img.loading = 'lazy';
             img.decoding = 'async';
-            img.src = v.thumb;
+            img.src = mediaUrl(v.thumb);
             img.alt = v.state;
             const caption = document.createElement('span');
             caption.className = 'state';

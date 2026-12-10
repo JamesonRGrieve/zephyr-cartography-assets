@@ -15,6 +15,7 @@ import { type Count, type Filters, isLook, isSetting, resolutionLabel, settingLa
 import type { Explained } from './glossary';
 import { LISTING_URL, problemUrl, takesVariantRequests, variantRequestUrl } from './issues';
 import { licenseUrl } from './licenses';
+import { mediaUrl } from './media';
 import { artStyleLabel, lookLabel } from './styles';
 
 /** What the page does when used. */
@@ -493,7 +494,7 @@ export function renderTags(shell: Shell, counts: readonly Count[], filters: Filt
 /** An image, lazily loaded. */
 export function image(doc: Document, src: string, alt: string): HTMLImageElement {
     const img = el(doc, 'img', '');
-    img.src = src;
+    img.src = mediaUrl(src);
     img.alt = alt;
     img.loading = 'lazy';
     img.decoding = 'async';
@@ -552,7 +553,7 @@ function variantFigure(doc: Document, item: GalleryItem, variant: GalleryItem['v
             ? Object.assign(el(doc, 'a', 'download', 'Download video'), { href: variant.video, download: '' })
             : linked
             ? Object.assign(el(doc, 'a', 'download', 'Download from its source'), { href: variant.preview, rel: 'noopener', target: '_blank' })
-            : Object.assign(el(doc, 'a', 'download', galleryOnly ? 'Download' : 'Download preview'), { href: variant.preview, download: '' });
+            : Object.assign(el(doc, 'a', 'download', galleryOnly ? 'Download' : 'Download preview'), { href: mediaUrl(variant.preview), download: '' });
     const uvtt =
         variant.uvtt === undefined
             ? []
@@ -591,7 +592,7 @@ function variantFigure(doc: Document, item: GalleryItem, variant: GalleryItem['v
 function video(doc: Document, src: string, poster: string, label: string): HTMLVideoElement {
     const player = el(doc, 'video', '');
     player.src = src;
-    player.setAttribute('poster', poster);
+    player.setAttribute('poster', mediaUrl(poster));
     player.loop = true;
     player.muted = true;
     player.autoplay = true;
