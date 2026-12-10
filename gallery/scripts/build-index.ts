@@ -47,6 +47,14 @@ const { values: args } = parseArgs({
 const SIZES = { thumbs: { side: 256, quality: 78 }, previews: { side: null, quality: 82 } } as const;
 /** Images made at once. */
 const WORKERS = 8;
+
+/** How many web images between progress lines: a full run makes ~160k on the shared store and printed nothing for 1h20m (2026-12-10). */
+const PROGRESS_EVERY = 5000;
+
+/** One progress line with the UTC time, so a long run's phases can be timed from its log. */
+function progress(what: string): void {
+    console.warn(`${what} ${new Date().toISOString().slice(11, 19)}Z`);
+}
 /** What every AI-generated piece here is published under. */
 
 type Credit = NonNullable<GalleryItem['credit']>;
@@ -571,7 +579,9 @@ async function makeWebImages(): Promise<number> {
     const sizes = JSON.stringify(SIZES);
     const resized = !existsSync(MADE_AT) || readFileSync(MADE_AT, 'utf8').trim() !== sizes;
     const todo = webImages.filter(({ source, out }) => resized || !existsSync(out) || statSync(out).mtimeMs < statSync(source).mtimeMs);
+    progress(`web images: ${todo.length} of ${webImages.length} to make`);
     let next = 0;
+    let made = 0;
     const worker = async (): Promise<void> => {
         for (let i = next++; i < todo.length; i = next++) {
             const job = todo[i];
@@ -588,6 +598,10 @@ async function makeWebImages(): Promise<number> {
                     .catch((error: Error) => {
                         throw new Error(`${job.source}: ${error.message}`);
                     });
+                made += 1;
+                if (made % PROGRESS_EVERY === 0) {
+                    progress(`web images: made ${made}/${todo.length}`);
+                }
             }
         }
     };
@@ -596,8 +610,10 @@ async function makeWebImages(): Promise<number> {
     return todo.length;
 }
 
+progress('index: reading the asset module');
 const assets = readModule(args.assets);
 const creditTable = creditTables(assets);
+progress('index: listing items');
 const items: GalleryItem[] = [
     ...(await stampItems(assets, creditTable)),
     ...(await Promise.all(assets.pack.textureSets.map(async (set) => textureItems(assets, set, creditTable)))).flat(),
@@ -626,7 +642,9 @@ if (!checked.ok) {
     throw new Error(`the built index is invalid: ${checked.issues.slice(0, 5).join('; ')}`);
 }
 writeFileSync(join(HERE, 'public', 'stamps.json'), `${JSON.stringify(index)}\n`);
+progress(`index: stamps.json written (${items.length} items)`);
 const imagesMade = await makeWebImages();
+progress('index: pruning stale site files');
 
 /** The site folders the index builds into. */
 const SITE_FOLDERS = ['thumbs', 'previews', 'audio', 'video', 'scenes'] as const;

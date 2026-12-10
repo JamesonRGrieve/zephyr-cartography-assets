@@ -28,8 +28,10 @@ function dataVersion(): string {
 export default defineConfig({
     base: './',
     // Two pages: the gallery, and the operator's stamp audit (admin.html: mark variants, copy the list as CSV).
+    // GALLERY_OUT_DIR moves the build off the checkout: the runner's check build copied public/ (4.2 GB, 160k files)
+    // onto the shared store for 62 min (2026-12-10) only to throw it away. Unset, as on Pages, it is dist/.
     build: {
-        outDir: 'dist',
+        outDir: process.env['GALLERY_OUT_DIR'] ?? 'dist',
         emptyOutDir: true,
         rollupOptions: { input: { main: resolve(import.meta.dirname, 'index.html'), admin: resolve(import.meta.dirname, 'admin.html') } },
     },
