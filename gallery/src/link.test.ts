@@ -24,11 +24,12 @@ describe('searchOf', () => {
                 minResolution: 2048,
                 hideAi: true,
                 hideLowRes: true,
+                showPaintedGround: true,
             },
             item: 'scene-wreck-field',
         };
         expect(searchOf(view)).toBe(
-            '?tab=scenes&q=wreck+field&category=Sci-Fi+Battlemaps&setting=setting-scifi&tag=ship&tag=crash&res=2048&ai=hide&lowres=hide&item=scene-wreck-field',
+            '?tab=scenes&q=wreck+field&category=Sci-Fi+Battlemaps&setting=setting-scifi&tag=ship&tag=crash&res=2048&ai=hide&lowres=hide&ground=show&item=scene-wreck-field',
         );
     });
 });
@@ -41,7 +42,16 @@ describe('viewOf', () => {
     it('reads back every view it writes', () => {
         const view: View = {
             tab: 'stamps',
-            filters: { ...NO_FILTERS, query: 'crate', scale: 'interior', perspective: 'orthographic', license: 'CC0-1.0', style: 'painted', tags: ['wood'] },
+            filters: {
+                ...NO_FILTERS,
+                query: 'crate',
+                scale: 'interior',
+                perspective: 'orthographic',
+                license: 'CC0-1.0',
+                style: 'painted',
+                tags: ['wood'],
+                showPaintedGround: true,
+            },
             item: 'stamp-23c3fa3d266b',
         };
         expect(viewOf(searchOf(view), kindOfTab)).toEqual(view);

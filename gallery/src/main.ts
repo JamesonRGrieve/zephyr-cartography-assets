@@ -17,6 +17,8 @@ import {
     NO_FILTERS,
     resolutionChoices,
     settingCounts,
+    shownPart,
+    shownParts,
     tagCounts,
     toggledTag,
     visibleSounds,
@@ -117,11 +119,12 @@ async function start(container: HTMLElement): Promise<void> {
 
     const update = (next: Filters): void => {
         filters = next;
-        renderSettings(shell, settingCounts(items, filters), filters, handlers);
-        renderCategories(shell, categoryCounts(items, filters), filters, handlers);
-        renderTags(shell, tagCounts(items, filters), filters, handlers);
+        const shown = shownParts(items, filters);
+        renderSettings(shell, settingCounts(shown, filters), filters, handlers);
+        renderCategories(shell, categoryCounts(shown, filters), filters, handlers);
+        renderTags(shell, tagCounts(shown, filters), filters, handlers);
         renderSounds(shell, visibleSounds(index.value.sounds, filters));
-        renderGrid(shell, narrow(items, filters), totals.get(filters.kind) ?? 0, filters.kind, handlers);
+        renderGrid(shell, narrow(shown, filters), totals.get(filters.kind) ?? 0, filters.kind, handlers);
         remember();
     };
     const handlers: Handlers = {
@@ -164,11 +167,15 @@ async function start(container: HTMLElement): Promise<void> {
         hideLowRes: (hideLowRes) => {
             update({ ...filters, hideLowRes });
         },
+        showPaintedGround: (showPaintedGround) => {
+            update({ ...filters, showPaintedGround });
+        },
         open: (id) => {
             const item = byId.get(id);
             if (item !== undefined) {
                 opened = id;
-                renderDetail(shell, item, { url: itemLink(page, id), copy: async (text) => navigator.clipboard.writeText(text) });
+                // A link may open a piece whose every image has painted ground: it is shown whole.
+                renderDetail(shell, shownPart(item, filters) ?? item, { url: itemLink(page, id), copy: async (text) => navigator.clipboard.writeText(text) });
                 remember();
             }
         },
@@ -185,6 +192,7 @@ async function start(container: HTMLElement): Promise<void> {
                     style: filters.style,
                     minResolution: filters.minResolution,
                     hideAi: filters.hideAi,
+                    showPaintedGround: filters.showPaintedGround,
                     kind,
                 });
             }

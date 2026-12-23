@@ -35,6 +35,7 @@ function handlersSpy() {
         minResolution: vi.fn<Handlers['minResolution']>(),
         hideAi: vi.fn<Handlers['hideAi']>(),
         hideLowRes: vi.fn<Handlers['hideLowRes']>(),
+        showPaintedGround: vi.fn<Handlers['showPaintedGround']>(),
         open: vi.fn<Handlers['open']>(),
         tab: vi.fn<Handlers['tab']>(),
         explain: vi.fn<Handlers['explain']>(),
@@ -315,6 +316,14 @@ describe('buildShell', () => {
             hideLowRes.dispatchEvent(new Event('change'));
         }
         expect(handlers.hideLowRes).toHaveBeenCalledWith(true);
+        const paintedGround = root.querySelector<HTMLInputElement>('#show-painted-ground');
+        expect(paintedGround?.closest('label')?.textContent.trim()).toBe('Show painted ground');
+        expect(paintedGround?.checked).toBe(false);
+        if (paintedGround !== null) {
+            paintedGround.checked = true;
+            paintedGround.dispatchEvent(new Event('change'));
+        }
+        expect(handlers.showPaintedGround).toHaveBeenCalledWith(true);
     });
 });
 

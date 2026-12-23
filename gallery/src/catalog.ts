@@ -45,6 +45,10 @@ const galleryVariantSchema = z
         width: z.number().int().positive().nullable().describe('Pixel width of the full image; unknown (null) for a linked one.'),
         height: z.number().int().positive().nullable().describe('Pixel height of the full image; unknown (null) for a linked one.'),
         resolution: z.string().optional().describe('The full image’s long side, as a rounded step (512, 1K, 2K).'),
+        paintedGround: z
+            .literal(true)
+            .optional()
+            .describe('Set where ground (a lawn, cobbles, bare earth) is painted round the subject: hidden unless asked for.'),
         uvtt: z
             .string()
             .min(1)

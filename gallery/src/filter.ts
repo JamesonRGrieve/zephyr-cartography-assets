@@ -3,7 +3,8 @@
  * Narrowing the gallery, as the Foundry stamp browser does: words searched
  * from the start of the words of names, categories and tags; one category;
  * any number of tags, all required; a setting, a scale, a perspective, a
- * licence and a minimum resolution; and AI-generated pieces hidden or not;
+ * licence and a minimum resolution; AI-generated pieces hidden or not; and
+ * images with ground painted round their subject, hidden until asked for;
  * and always one kind (stamps, textures or particle images), the tab shown.
  * Settings are tags (`setting-fantasy`) chosen on their own, never offered
  * among the tag chips; so are looks (`style-ink`), finer art styles. Pure.
@@ -29,6 +30,8 @@ export interface Filters {
     readonly hideAi: boolean;
     /** Whether pieces tagged `low-res` (every image too small to place sharply) are hidden. */
     readonly hideLowRes: boolean;
+    /** Whether images with ground painted round their subject are shown; they are hidden until asked for. */
+    readonly showPaintedGround: boolean;
 }
 
 export const NO_FILTERS: Filters = {
@@ -45,6 +48,7 @@ export const NO_FILTERS: Filters = {
     minResolution: null,
     hideAi: false,
     hideLowRes: false,
+    showPaintedGround: false,
 };
 
 /** A facet's value and how many items carry it. */
@@ -127,9 +131,26 @@ export function resolutionLabel(px: number): string {
     return px >= PX_PER_K ? `${px / PX_PER_K}K+` : `${px} px+`;
 }
 
+/** `item` with only the images `filters` show: those with painted ground left out unless asked for; null when none is left. */
+export function shownPart(item: GalleryItem, filters: Filters): GalleryItem | null {
+    if (filters.showPaintedGround || !item.variants.some((variant) => variant.paintedGround === true)) {
+        return item;
+    }
+    const variants = item.variants.filter((variant) => variant.paintedGround !== true);
+    return variants.length === 0 ? null : { ...item, variants };
+}
+
+/** `items` with only the images `filters` show (`shownPart`), those left with none aside. */
+export function shownParts(items: readonly GalleryItem[], filters: Filters): GalleryItem[] {
+    return items.map((item) => shownPart(item, filters)).filter((item) => item !== null);
+}
+
+/** The filters that hide or show a whole class, never one of the facets counted. */
+type ClassFilter = 'kind' | 'hideAi' | 'hideLowRes' | 'showPaintedGround';
+
 /** Whether `item` is of the kind shown and passes every other filter but those named in `ignore`. */
-function passes(item: GalleryItem, filters: Filters, ignore: ReadonlySet<Exclude<keyof Filters, 'kind' | 'hideAi' | 'hideLowRes'>> = new Set()): boolean {
-    const want = <K extends Exclude<keyof Filters, 'kind' | 'hideAi' | 'hideLowRes'>>(key: K): Filters[K] | null => (ignore.has(key) ? null : filters[key]);
+function passes(item: GalleryItem, filters: Filters, ignore: ReadonlySet<Exclude<keyof Filters, ClassFilter>> = new Set()): boolean {
+    const want = <K extends Exclude<keyof Filters, ClassFilter>>(key: K): Filters[K] | null => (ignore.has(key) ? null : filters[key]);
     const category = want('category');
     const setting = want('setting');
     const scale = want('scale');

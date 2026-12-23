@@ -269,6 +269,9 @@ function variantOrigin(stampPiece: Piece, provenance: Provenance | undefined, pa
 export const ICON_CATEGORIES: ReadonlySet<string> = new Set(['Map Icons']);
 export const kindOfStamp = (category: string): 'stamp' | 'icon' => (ICON_CATEGORIES.has(category) ? 'icon' : 'stamp');
 
+/** The pack's flaw word for a picture with ground painted round its subject: a class of its own here, hidden until asked for (the operator, 2026-12-22). */
+const PAINTED_GROUND = 'painted ground';
+
 /** The stamps, each image's size read from the image (the manifest's is its footprint on the map), each credited by its provenance. */
 async function stampItems(assetModule: Module, credits: ReadonlyMap<string, Credit>): Promise<GalleryItem[]> {
     return Promise.all(
@@ -291,6 +294,7 @@ async function stampItems(assetModule: Module, credits: ReadonlyMap<string, Cred
                         ...publish(assetModule, variant.image),
                         ...(await sizeOf(assetModule, variant.image)),
                         ...(linkedResolution(variant.image, variant.resolution) === undefined ? {} : { resolution: variant.resolution }),
+                        ...(variant.flaw === PAINTED_GROUND ? { paintedGround: true as const } : {}),
                     })),
                 ),
             };

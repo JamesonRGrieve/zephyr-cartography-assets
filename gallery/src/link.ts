@@ -43,6 +43,8 @@ const RESOLUTION = 'res';
 const AI = 'ai';
 const AI_HIDDEN = 'hide';
 const LOW_RES = 'lowres';
+const GROUND = 'ground';
+const GROUND_SHOWN = 'show';
 const ITEM = 'item';
 
 const isTab = (value: string): value is Tab => (TABS as readonly string[]).includes(value);
@@ -69,6 +71,7 @@ export function viewOf(search: string, kindOf: (tab: Tab) => Filters['kind'] | n
             minResolution: Number.isInteger(resolution) && resolution > 0 ? resolution : null,
             hideAi: params.get(AI) === AI_HIDDEN,
             hideLowRes: params.get(LOW_RES) === AI_HIDDEN,
+            showPaintedGround: params.get(GROUND) === GROUND_SHOWN,
         },
         item: value(ITEM),
     };
@@ -100,6 +103,9 @@ export function searchOf(view: View): string {
     }
     if (view.filters.hideLowRes) {
         params.set(LOW_RES, AI_HIDDEN);
+    }
+    if (view.filters.showPaintedGround) {
+        params.set(GROUND, GROUND_SHOWN);
     }
     if (view.item !== null) {
         params.set(ITEM, view.item);

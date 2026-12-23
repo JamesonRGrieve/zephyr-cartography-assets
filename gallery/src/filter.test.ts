@@ -15,6 +15,8 @@ import {
     stepPx,
     settingCounts,
     settingLabel,
+    shownPart,
+    shownParts,
     tagCounts,
     toggledTag,
     valueLabel,
@@ -85,6 +87,25 @@ describe('excluding low-res pieces', () => {
         const shown = narrow(items, { ...NO_FILTERS, kind }).length;
         expect(narrow(items, { ...NO_FILTERS, kind, hideLowRes: true })).toHaveLength(shown - 1);
         expect(tagCounts(items, { ...NO_FILTERS, kind }).some((count) => count.name === LOW_RES_TAG)).toBe(false);
+    });
+});
+
+describe('images with painted ground', () => {
+    const lawn = { ...variant('on a lawn', 'crate-lawn.png'), paintedGround: true as const };
+    const mixed = { ...CRATE, variants: [lawn, ...CRATE.variants] };
+    const allGround = { ...CRATE, id: 'yard', name: 'Yard', variants: [lawn] };
+
+    it('are left out until asked for, a piece with no other image with them', () => {
+        expect(shownPart(mixed, NO_FILTERS)?.variants).toEqual(CRATE.variants);
+        expect(shownPart(allGround, NO_FILTERS)).toBeNull();
+        expect(names(shownParts([mixed, allGround], NO_FILTERS))).toEqual([CRATE.name]);
+    });
+
+    it('are all shown once asked for, and a piece without any is unchanged either way', () => {
+        const asked = { ...NO_FILTERS, showPaintedGround: true };
+        expect(shownParts([mixed, allGround], asked)).toEqual([mixed, allGround]);
+        expect(shownPart(CRATE, NO_FILTERS)).toBe(CRATE);
+        expect(shownPart(CRATE, asked)).toBe(CRATE);
     });
 });
 

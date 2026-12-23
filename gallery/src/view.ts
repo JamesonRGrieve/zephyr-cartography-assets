@@ -33,6 +33,7 @@ export interface Handlers {
     readonly minResolution: (px: number | null) => void;
     readonly hideAi: (hide: boolean) => void;
     readonly hideLowRes: (hide: boolean) => void;
+    readonly showPaintedGround: (show: boolean) => void;
     readonly open: (id: string) => void;
     readonly tab: (tab: Tab) => void;
     readonly explain: (facet: Explained) => void;
@@ -240,6 +241,14 @@ export function buildShell(
         handlers.hideLowRes(hideLowResBox.checked);
     });
     const hideLowResChoice = el(doc, 'label', 'field toggle', '', hideLowResBox, doc.createTextNode(' Exclude low-res'));
+    const paintedGroundBox = el(doc, 'input', '');
+    paintedGroundBox.type = 'checkbox';
+    paintedGroundBox.id = 'show-painted-ground';
+    paintedGroundBox.addEventListener('change', () => {
+        handlers.showPaintedGround(paintedGroundBox.checked);
+    });
+    const paintedGroundChoice = el(doc, 'label', 'field toggle', '', paintedGroundBox, doc.createTextNode(' Show painted ground'));
+    paintedGroundChoice.title = 'Pictures with grass, cobbles or earth painted round the subject';
     const styleChoice = select(doc, 'style', 'Art style', choices.styles, handlers.style, { labelOf: artStyleLabel, onHelp: null });
     const lookChoice = select(doc, 'look', 'Look', choices.looks, handlers.look, { labelOf: lookLabel, onHelp: null });
     const resolutionChoice = select(
@@ -265,6 +274,7 @@ export function buildShell(
         resolutionChoice,
         hideAiChoice,
         hideLowResChoice,
+        paintedGroundChoice,
     );
     const settings = el(doc, 'nav', 'settings');
     settings.setAttribute('aria-label', 'Settings');
@@ -429,6 +439,10 @@ export function showFilters(shell: Pick<Shell, 'search'>, filters: Filters): voi
     const hideLowRes = controls.querySelector('input#hide-low-res');
     if (hideLowRes instanceof HTMLInputElement) {
         hideLowRes.checked = filters.hideLowRes;
+    }
+    const paintedGround = controls.querySelector('input#show-painted-ground');
+    if (paintedGround instanceof HTMLInputElement) {
+        paintedGround.checked = filters.showPaintedGround;
     }
 }
 
